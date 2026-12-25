@@ -1,52 +1,76 @@
 AlpinaDigital
 
-Описание проекта
-
 Django-приложение для создания и управления GPT-ботами, сценариями и шагами сценариев.
 
 Технологии
 
-- Python
-- Django
+- Python 3.14
+- Django 6.1
 - Django REST Framework
-- SQLite
-- OpenAI API
+- PostgreSQL 17
+- Gunicorn
+- Nginx
+- Docker
+- Docker Compose
+- GitHub Actions
+- GitHub Container Registry (GHCR)
 
 Структура проекта
 
 - "config/" — настройки Django-проекта.
-- "bots/" — приложение для работы с ботами, сценариями и настройками.
-- "bots/models.py" — модели базы данных.
-- "bots/serializers.py" — сериализаторы Django REST Framework.
-- "bots/views.py" — API-представления.
-- "bots/urls.py" — маршруты API.
-- "bots/services.py" — обработка запросов к GPT.
-- "bots/admin.py" — регистрация моделей в Django Admin.
-- "requirements.in" — основные зависимости проекта.
-- "requirements.txt" — полный список установленных зависимостей.
-- ".gitignore" — исключения для Git.
+- "bots/" — приложение для работы с ботами и сценариями.
+- "nginx/" — конфигурация Nginx.
+- "Dockerfile" — сборка Docker-образа приложения.
+- "docker-compose.yml" — конфигурация контейнеров.
+- ".github/workflows/ci.yml" — автоматизация тестирования и публикации Docker-образа.
+- "requirements.txt" — зависимости проекта.
+- ".env" — переменные окружения (не хранится в Git).
 
-Установка и запуск
+Запуск проекта через Docker
 
-1. Установить зависимости:
-   
-   pip install -r requirements.txt
+Требования
 
-2. Выполнить миграции:
-   
-   python manage.py migrate
+- Docker Desktop
+- Docker Compose
 
-3. Запустить сервер:
-   
-   python manage.py runserver
+1. Настройка переменных окружения
 
-4. Открыть API:
-   
-   "http://127.0.0.1:8000/api/v1/"
+Создать файл ".env" в корне проекта:
 
-5. Открыть панель администратора:
-   
-   "http://127.0.0.1:8000/admin/"
+DB_PASSWORD=your_database_password
+SECRET_KEY=your_django_secret_key
+
+2. Сборка и запуск контейнеров
+
+docker compose up -d --build
+
+3. Выполнение миграций
+
+docker compose exec web python manage.py migrate
+
+4. Сбор статических файлов
+
+docker compose exec web python manage.py collectstatic --noinput
+
+5. Создание администратора
+
+docker compose exec web python manage.py createsuperuser
+
+Приложение доступно по адресу:
+
+- Главная страница: http://localhost/
+- Django Admin: http://localhost/admin/
+- API: http://localhost/api/v1/
+
+Docker Compose
+
+Проект запускается с использованием трёх сервисов:
+
+- "web" — Django-приложение с Gunicorn.
+- "db" — база данных PostgreSQL.
+- "nginx" — веб-сервер и проксирование запросов к Django.
+
+Статические файлы Django обслуживаются через Nginx.
 
 API
 
@@ -56,6 +80,33 @@ API
 - "/api/v1/scenarios/" — управление сценариями.
 - "/api/v1/scenarios/<scenario_id>/steps/" — управление шагами сценария.
 - "/api/v1/bots/<id>/generate-response/" — тестирование генерации ответа GPT.
+
+CI/CD
+
+Для автоматизации используется GitHub Actions.
+
+При отправке изменений в ветку "master" выполняются:
+
+1. Установка зависимостей Python.
+2. Запуск Flake8.
+3. Запуск автоматических тестов с PostgreSQL.
+4. Сборка Docker-образа.
+5. Публикация Docker-образа в GitHub Container Registry.
+
+Docker-образ публикуется по адресу:
+
+"ghcr.io/artemt4vor1/alpinadigital:latest"
+
+Workflow находится в ".github/workflows/ci.yml".
+
+Текущий статус развёртывания
+
+- Docker-окружение настроено и проверено локально.
+- Django, PostgreSQL и Nginx успешно запускаются через Docker Compose.
+- Приложение доступно через Nginx.
+- Автоматическое тестирование настроено.
+- Docker-образ успешно собирается и публикуется в GHCR.
+- Развёртывание на удалённом VPS и автоматический деплой через SSH пока не настроены.
 
 Текущий статус GPT
 
