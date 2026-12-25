@@ -35,6 +35,7 @@ jobs:
       DB_PASSWORD: alpina_test_password
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
+      SECRET_KEY: ci-test-only-secret-key-not-for-production
 
     steps:
       - name: Checkout repository
